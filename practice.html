@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button class="js-9a">9a</button>
+    <button class="js-9b">9b</button>
+    <br><br>
+    <button class="js-heads" onclick="let move = 'head'; choosenMove(move);">heads</button>
+    <button class="js-tails" onclick="move='tail'; choosenMove(move);">tails</button>
+    <p class="js-head-or-tail"></p>
+    <br><br>
+    <input class="js-name" type="text" placeholder="Name" onkeydown="displayOnEnter(event)">
+    <button onclick="displayName()" >Submit</button>
+    <p class="js-name-submit"></p>
+    <br><br>
+    <input class="js-price" type="text" placeholder="enter the price">
+    <button onclick="priceCalculate();">calculate</button>
+    <p class="js-price-calculate"></p>
+    <input type="'text" placeholder="enter" class="js-text" onkeyup="copyText(event);">
+    <p class="js-text-copy"></p>
+    <h2>Cart Quantity: <span class="js-count-item">0</span></h2>
+
+  <button onclick="showQuantity()">Show Quantity</button>
+  <button onclick="countItem(1)">Add to Cart (+1)</button>
+  <button onclick="countItem(2)">+2</button>
+  <button onclick="countItem(3)">+3</button>
+  <button onclick="countItem(4)">+4</button>
+  <button onclick="countItem(5)">+5</button>
+  <button onclick="countItem(-1)">Remove from Cart (-1)</button>
+  <button onclick="countItem(-2)">-2</button>
+  <button onclick="countItem(-3)">-3</button>
+  <br><br>
+  <p id="display">0</p>
+<button onclick="updateCalculation(1)">1</button>
+<button onclick="updateCalculation(2)">2</button>
+<button onclick="updateCalculation(3)">3</button>
+<button onclick="updateCalculation('+')">+</button>
+
+    <script>
+    console.log(document.querySelector('.js-9a'));
+    document.querySelector('.js-9b').innerText= '9b done!';
+    function choosenMove(move){
+    document.querySelector('.js-head-or-tail').innerText=`you choose: ${move}`;}
+    function displayName(){
+      const name= document.querySelector('.js-name').value;
+    
+       document.querySelector('.js-name-submit').innerText=`your name:${name}`;
+    }
+    function displayOnEnter(event){
+      if(event.key==='Enter'){
+        displayName();
+      }
+    }
+    function priceCalculate(){
+        const price=document.querySelector('.js-price');
+        let updPrice=parseFloat(price.value);
+        if(updPrice<40){
+            updPrice=updPrice+10;
+           
+        }
+       document.querySelector('.js-price-calculate').innerText=`${updPrice.toFixed(2)}`;
+    } 
+    function copyText(event){
+    let inputValue=document.querySelector('.js-text').value;
+    document.querySelector('.js-text-copy').innerText=inputValue;
+}
+let cartQuantity = 0;
+
+// Load saved quantity on page load
+const savedQuantity = localStorage.getItem('cartCount');
+if (savedQuantity !== null) {
+  cartQuantity = JSON.parse(savedQuantity);
+  document.querySelector('.js-count-item').innerText = cartQuantity;
+}
+
+function countItem(item) {
+  cartQuantity += item;
+
+  // Prevent negative quantity
+  if (cartQuantity < 0) {
+    cartQuantity = 0;
+  }
+
+  // Update display
+  document.querySelector('.js-count-item').innerText = cartQuantity;
+
+  // Save to localStorage
+  localStorage.setItem('cartCount', JSON.stringify(cartQuantity));
+
+  return cartQuantity;
+}
+
+function showQuantity() {
+  alert("Cart Quantity: " + cartQuantity);
+}
+let calculation = localStorage.getItem('calc') || '';
+
+function updateCalculation(value) {
+  calculation += value;
+  document.getElementById('display').innerText = calculation;
+  localStorage.setItem('calc', calculation);
+}
+
+// Display existing calculation on page load
+document.getElementById('display').innerText = calculation;
+
+
+    </script>
+</body>
+</html>

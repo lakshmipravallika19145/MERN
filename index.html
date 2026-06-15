@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Google Login (Manual Button)</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    #googleBtnWrapper { margin: 10px 0; }
+    #logoutBtn { display: none; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>Login with Google</h2>
+
+  <div id="googleBtnWrapper"></div>
+  <div id="result"></div>
+  <button id="logoutBtn" onclick="logoutUser()">Logout</button>
+
+  <script>
+    let userEmail = "";
+
+    google.accounts.id.initialize({
+      client_id: "451623671395-a35496va2knglhgtdli5u6be8e67grv0.apps.googleusercontent.com",
+      callback: handleCredentialResponse,
+      auto_select: false,
+      auto_prompt: false
+    });
+
+    // Render a button the user must click themselves
+    google.accounts.id.renderButton(
+      document.getElementById("googleBtnWrapper"),
+      { theme: "outline", size: "large" }
+    );
+
+    function handleCredentialResponse(response) {
+      google.accounts.id.disableAutoSelect();
+
+      fetch("verify.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential: response.credential })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          userEmail = data.email;
+          document.getElementById("result").innerHTML = `
+            <h3>Welcome, ${data.name}</h3>
+            <p>Email: ${data.email}</p>
+            <img src="${data.picture}" width="100">
+          `;
+          document.getElementById("logoutBtn").style.display = "inline";
+          document.getElementById("googleBtnWrapper").style.display = "none";
+        } else {
+          alert("Login failed: " + data.error);
+        }
+      });
+    }
+
+    function logoutUser() {
+      google.accounts.id.disableAutoSelect();
+      if (userEmail) {
+        google.accounts.id.revoke(userEmail, () => {
+          document.getElementById("result").innerHTML = "";
+          document.getElementById("logoutBtn").style.display = "none";
+          document.getElementById("googleBtnWrapper").style.display = "block";
+          alert("You've been logged out and access was revoked.");
+          userEmail = "";
+        });
+      }
+    }
+  </script>
+</body>
+</html>
